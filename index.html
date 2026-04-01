@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>X投稿悩まない君 - ヅナ / じゅり</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:#06061a;color:#e0e0e0;min-height:100vh;padding-bottom:100px}
+.header{background:linear-gradient(135deg,#12122e,#0a0a1e);border-bottom:1px solid rgba(255,255,255,0.06);padding:14px 16px;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.header-top{display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:15px;font-weight:700;background:linear-gradient(90deg,var(--theme-c1,#a78bfa),var(--theme-c2,#60a5fa));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .sub{font-size:11px;color:#555;margin-top:2px}
+.account-switcher{display:flex;background:rgba(255,255,255,0.05);border-radius:22px;padding:3px;gap:2px;border:1px solid rgba(255,255,255,0.08)}
+.account-btn{padding:6px 16px;border-radius:19px;font-size:12px;font-weight:700;cursor:pointer;border:none;background:transparent;color:#666;transition:all .3s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.account-btn.active-duna{background:linear-gradient(135deg,#6366f1,#3b82f6);color:#fff;box-shadow:0 2px 12px rgba(99,102,241,0.4)}
+.account-btn.active-juri{background:linear-gradient(135deg,#ec4899,#f472b6);color:#fff;box-shadow:0 2px 12px rgba(236,72,153,0.4)}
+.account-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px}
+.badge-duna{background:rgba(99,102,241,0.15);color:#818cf8}
+.badge-juri{background:rgba(236,72,153,0.15);color:#f472b6}
+.account-indicator{height:2px;transition:background .3s}
+.account-indicator.duna{background:linear-gradient(90deg,#6366f1,#3b82f6)}
+.account-indicator.juri{background:linear-gradient(90deg,#ec4899,#f472b6)}
+.main-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(10,10,30,0.95)}
+.main-tab{flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:600;color:#666;cursor:pointer;border-bottom:2px solid transparent;transition:all .25s;-webkit-tap-highlight-color:transparent}
+.main-tab.active{color:var(--theme-c1,#a78bfa);border-bottom-color:var(--theme-c1,#a78bfa)}
+.main-tab:not(.active):active{background:rgba(255,255,255,0.03)}
+.page{display:none}.page.active{display:block}
+.persona-tabs{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:1px solid rgba(255,255,255,0.04)}
+.persona-tabs::-webkit-scrollbar{display:none}
+.p-tab{flex-shrink:0;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:#888;transition:all .25s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.p-tab.active{color:#fff;border-color:var(--accent);background:var(--accent-bg);box-shadow:0 0 16px var(--accent-glow)}
+.p-tab[data-p="0"]{--accent:#a78bfa;--accent-bg:rgba(167,139,250,0.15);--accent-glow:rgba(167,139,250,0.2)}
+.p-tab[data-p="1"]{--accent:#60a5fa;--accent-bg:rgba(96,165,250,0.15);--accent-glow:rgba(96,165,250,0.2)}
+.p-tab[data-p="2"]{--accent:#f472b6;--accent-bg:rgba(244,114,182,0.15);--accent-glow:rgba(244,114,182,0.2)}
+.p-tab[data-p="3"]{--accent:#34d399;--accent-bg:rgba(52,211,153,0.15);--accent-glow:rgba(52,211,153,0.2)}
+.p-tab[data-p="4"]{--accent:#fbbf24;--accent-bg:rgba(251,191,36,0.15);--accent-glow:rgba(251,191,36,0.2)}
+.persona-desc{padding:10px 16px;font-size:12px;color:#666;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04)}
+.persona-desc strong{color:#999}
+.persona-desc .ratio{display:inline-block;padding:1px 6px;border-radius:8px;font-size:10px;font-weight:600;margin-left:6px;background:rgba(255,255,255,0.06);color:#888}
+.posts-area{padding:8px 16px}
+.post-card{background:linear-gradient(145deg,rgba(22,22,50,0.9),rgba(14,14,35,0.95));border:1px solid rgba(255,255,255,0.06);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.post-card:active{transform:scale(0.99)}
+.post-num{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;font-size:11px;font-weight:700;margin-right:6px}
+.post-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 6px}
+.post-head-left{display:flex;align-items:center;font-size:12px;color:#888}
+.post-body{padding:4px 14px 10px;font-size:14px;line-height:1.7;white-space:pre-wrap;color:#d0d0d0}
+.post-foot{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid rgba(255,255,255,0.04)}
+.char-ct{font-size:11px;color:#555}
+.copy-btn{padding:7px 16px;border-radius:18px;border:none;font-size:12px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .2s}
+.copy-btn:active{transform:scale(0.95)}
+.copy-btn.copied{background:#10b981!important;color:#fff!important}
+[data-active-p="0"] .post-num{background:rgba(167,139,250,0.15);color:#a78bfa}
+[data-active-p="0"] .copy-btn{background:rgba(167,139,250,0.15);color:#a78bfa}
+[data-active-p="1"] .post-num{background:rgba(96,165,250,0.15);color:#60a5fa}
+[data-active-p="1"] .copy-btn{background:rgba(96,165,250,0.15);color:#60a5fa}
+[data-active-p="2"] .post-num{background:rgba(244,114,182,0.15);color:#f472b6}
+[data-active-p="2"] .copy-btn{background:rgba(244,114,182,0.15);color:#f472b6}
+[data-active-p="3"] .post-num{background:rgba(52,211,153,0.15);color:#34d399}
+[data-active-p="3"] .copy-btn{background:rgba(52,211,153,0.15);color:#34d399}
+[data-active-p="4"] .post-num{background:rgba(251,191,36,0.15);color:#fbbf24}
+[data-active-p="4"] .copy-btn{background:rgba(251,191,36,0.15);color:#fbbf24}
+.report-section{margin:16px;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,rgba(22,22,50,0.9),rgba(14,14,35,0.95));border:1px solid rgba(255,255,255,0.06)}
+.report-section-header{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.report-section-header .icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.report-section-header h3{font-size:13px;font-weight:700;flex:1}
+.report-section-header .count{font-size:11px;color:#666;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:10px}
+.report-section-header .arrow{color:#555;font-size:10px;transition:transform .3s}
+.report-section-header.open .arrow{transform:rotate(180deg)}
+.report-section-body{display:none;padding:0 16px 14px}
+.report-section-body.show{display:block}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px}
+.stat-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:14px 12px;text-align:center}
+.stat-num{font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--sc,#a78bfa),var(--sc2,#60a5fa));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{font-size:10px;color:#666;margin-top:4px}
+.kw-bar{display:flex;align-items:center;gap:10px;padding:8px 0}
+.kw-rank{font-size:12px;font-weight:700;color:#555;width:20px;text-align:right;flex-shrink:0}
+.kw-name{font-size:13px;font-weight:600;color:#ccc;min-width:60px;flex-shrink:0}
+.kw-bar-wrap{flex:1;height:20px;background:rgba(255,255,255,0.04);border-radius:6px;overflow:hidden;position:relative}
+.kw-bar-fill{height:100%;border-radius:6px;transition:width .5s}
+.kw-count{font-size:11px;color:#888;position:absolute;right:8px;top:2px}
+.hot-tweet{padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.hot-tweet:last-child{border-bottom:none}
+.ht-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.ht-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;flex-shrink:0}
+.ht-user{font-size:12px}
+.ht-name{color:#ccc;font-weight:600}
+.ht-handle{color:#555;margin-left:4px}
+.ht-text{font-size:13px;line-height:1.6;color:#bbb;margin-bottom:6px}
+.ht-stats{display:flex;gap:16px;font-size:11px;color:#666}
+.ht-stats span{display:flex;align-items:center;gap:3px}
+.eng-badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;margin-left:auto}
+.comp-card{padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.comp-card:last-child{border-bottom:none}
+.comp-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.comp-icon{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.comp-name{font-size:13px;font-weight:700;color:#ccc}
+.comp-count{font-size:11px;color:#666;margin-left:auto;background:rgba(255,255,255,0.05);padding:2px 8px;border-radius:10px}
+.comp-text{font-size:12px;color:#999;line-height:1.5}
+.trend-tags{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0}
+.trend-tag{padding:6px 14px;border-radius:18px;font-size:12px;font-weight:600;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#aaa}
+.report-time{text-align:center;padding:14px;font-size:11px;color:#444}
+.footer{text-align:center;padding:20px;font-size:10px;color:#333}
+.loading{text-align:center;padding:40px;color:#555;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>X投稿悩まない君</h1>
+      <div class="sub" id="dateDisp"></div>
+    </div>
+    <div class="account-switcher">
+      <button class="account-btn active-duna" id="btnDuna" onclick="switchAccount('duna')">ヅナ</button>
+      <button class="account-btn" id="btnJuri" onclick="switchAccount('juri')">じゅり</button>
+    </div>
+  </div>
+</div>
+<div class="account-indicator duna" id="accIndicator"></div>
+
+<div class="main-tabs">
+  <div class="main-tab active" data-page="posts" onclick="switchMainTab('posts')">投稿案</div>
+  <div class="main-tab" data-page="report" onclick="switchMainTab('report')">リサーチレポート</div>
+</div>
+
+<div id="page-posts" class="page active">
+  <div class="persona-tabs" id="pTabs"></div>
+  <div class="persona-desc" id="pDesc"></div>
+  <div class="posts-area" id="postsArea"></div>
+</div>
+
+<div id="page-report" class="page">
+  <div class="stats-row" id="reportStats"></div>
+  <div class="report-section">
+    <div class="report-section-header open" onclick="toggleReport(this)">
+      <span class="icon">🔍</span><h3>注目キーワード</h3>
+      <span class="count" id="kwCount">0件</span><span class="arrow">▼</span>
+    </div>
+    <div class="report-section-body show" id="kwBody"></div>
+  </div>
+  <div class="report-section">
+    <div class="report-section-header open" onclick="toggleReport(this)">
+      <span class="icon">🔥</span><h3>バズ投稿</h3>
+      <span class="count" id="htCount">0件</span><span class="arrow">▼</span>
+    </div>
+    <div class="report-section-body show" id="htBody"></div>
+  </div>
+  <div class="report-section">
+    <div class="report-section-header open" onclick="toggleReport(this)">
+      <span class="icon">⚔</span><h3>競合アカウント動向</h3>
+      <span class="count" id="compCount">0件</span><span class="arrow">▼</span>
+    </div>
+    <div class="report-section-body show" id="compBody"></div>
+  </div>
+  <div class="report-section">
+    <div class="report-section-header open" onclick="toggleReport(this)">
+      <span class="icon">📈</span><h3>Xトレンド</h3>
+      <span class="count" id="trCount">0件</span><span class="arrow">▼</span>
+    </div>
+    <div class="report-section-body show" id="trBody"></div>
+  </div>
+  <div class="report-time" id="reportTime"></div>
+</div>
+
+<div class="footer">ヅナ垢×じゅり垢 — Xリサーチに基づき自動生成</div>
+
+<script>
+var DATA = {};
+var currentAccount = "duna";
+var activeP = 0;
+
+async function loadData(acc) {
+  if (DATA[acc]) return DATA[acc];
+  try {
+    var res = await fetch("data/" + acc + ".json");
+    DATA[acc] = await res.json();
+    return DATA[acc];
+  } catch(e) {
+    console.error("Failed to load " + acc + ".json", e);
+    return null;
+  }
+}
+
+async function switchAccount(acc) {
+  currentAccount = acc;
+  activeP = 0;
+  var data = await loadData(acc);
+  if (!data) return;
+
+  document.getElementById('btnDuna').className = 'account-btn' + (acc==='duna'?' active-duna':'');
+  document.getElementById('btnJuri').className = 'account-btn' + (acc==='juri'?' active-juri':'');
+  document.getElementById('accIndicator').className = 'account-indicator ' + acc;
+
+  document.documentElement.style.setProperty('--theme-c1', data.account.themeC1);
+  document.documentElement.style.setProperty('--theme-c2', data.account.themeC2);
+
+  renderTabs();
+  renderPosts();
+  if (document.getElementById('page-report').classList.contains('active')) renderReport();
+}
+
+function switchMainTab(page) {
+  document.querySelectorAll('.main-tab').forEach(function(t){t.classList.remove('active')});
+  document.querySelector('.main-tab[data-page="'+page+'"]').classList.add('active');
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('page-'+page).classList.add('active');
+  if(page==='report') renderReport();
+}
+
+function renderTabs() {
+  var d = DATA[currentAccount];
+  if(!d) return;
+  var personas = d.personas;
+  var h = '';
+  for (var i = 0; i < personas.length; i++) {
+    h += '<div class="p-tab'+(i===activeP?' active':'')+'" data-p="'+i+'" onclick="switchPersona('+i+')">'+personas[i].name+'</div>';
+  }
+  document.getElementById('pTabs').innerHTML = h;
+  var p = personas[activeP];
+  document.getElementById('pDesc').innerHTML = '<strong>'+p.name+'</strong> — '+p.desc+
+    (p.ratio?'<span class="ratio">構成比 '+p.ratio+'</span>':'')+
+    '<span class="account-badge badge-'+currentAccount+'">'+d.account.label+' '+d.account.handle+'</span>';
+}
+
+function renderPosts() {
+  var d = DATA[currentAccount];
+  if(!d) return;
+  var posts = d.posts[String(activeP)] || [];
+  var h = '';
+  for (var i = 0; i < posts.length; i++) {
+    var p = posts[i];
+    h += '<div class="post-card">'+
+      '<div class="post-head"><div class="post-head-left"><span class="post-num">'+(i+1)+'</span>'+p.type+'</div><span class="char-ct">'+p.text.length+'字</span></div>'+
+      '<div class="post-body" id="post_'+i+'">'+escapeHtml(p.text)+'</div>'+
+      '<div class="post-foot"><span></span><button class="copy-btn" onclick="copyPost('+i+',this)">コピー</button></div>'+
+      '</div>';
+  }
+  document.getElementById('postsArea').innerHTML = h;
+  document.body.setAttribute('data-active-p', activeP);
+}
+
+function switchPersona(idx) {
+  activeP = idx;
+  renderTabs();
+  renderPosts();
+}
+
+function renderReport() {
+  var d = DATA[currentAccount];
+  if(!d) return;
+  var R = d.report;
+  var c1 = d.account.themeC1;
+  var c2 = d.account.themeC2;
+
+  document.getElementById('reportStats').innerHTML =
+    '<div class="stat-card"><div class="stat-num" style="--sc:'+c1+';--sc2:'+c2+'">'+(R.total_tweets||0)+'</div><div class="stat-label">取得ツイート</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="--sc:#34d399;--sc2:'+c2+'">'+(R.total_accounts||0)+'</div><div class="stat-label">監視アカウント</div></div>'+
+    '<div class="stat-card"><div class="stat-num" style="--sc:'+c1+';--sc2:#fbbf24">'+(R.total_keywords||0)+'</div><div class="stat-label">注目キーワード</div></div>';
+
+  var kws = R.keywords||[];
+  document.getElementById('kwCount').textContent = kws.length+'件';
+  var maxKw = kws.length>0?kws[0][1]:1;
+  var kwColors = ['#a78bfa','#60a5fa','#f472b6','#34d399','#fbbf24','#fb923c','#8b5cf6','#e94560','#38bdf8','#a3e635'];
+  var kwH = '';
+  for(var i=0;i<kws.length;i++){
+    var pct=Math.round((kws[i][1]/maxKw)*100);
+    kwH+='<div class="kw-bar"><span class="kw-rank">'+(i+1)+'</span><span class="kw-name">'+escapeHtml(kws[i][0])+'</span><div class="kw-bar-wrap"><div class="kw-bar-fill" style="width:'+pct+'%;background:'+kwColors[i%kwColors.length]+'"></div><span class="kw-count">'+kws[i][1]+'件</span></div></div>';
+  }
+  document.getElementById('kwBody').innerHTML=kwH||'<div style="color:#555;padding:8px 0;font-size:12px">データなし</div>';
+
+  var hts=R.hot_tweets||[];
+  document.getElementById('htCount').textContent=hts.length+'件';
+  var htH='';
+  var avatarBg=currentAccount==='duna'?'linear-gradient(135deg,#6366f1,#3b82f6)':'linear-gradient(135deg,#ec4899,#f472b6)';
+  for(var i=0;i<hts.length;i++){
+    var t=hts[i];var initial=(t.display_name||'?')[0];var eng=t.engagement||0;
+    var engColor=eng>=100?'#f472b6':eng>=10?'#fbbf24':'#34d399';
+    var engLabel=eng>=100?'HOT':eng>=10?'WARM':'';
+    htH+='<div class="hot-tweet"><div class="ht-head"><div class="ht-avatar" style="background:'+avatarBg+'">'+escapeHtml(initial)+'</div><div class="ht-user"><span class="ht-name">'+escapeHtml(t.display_name||'')+'</span><span class="ht-handle">'+escapeHtml(t.username||'')+'</span></div>'+(engLabel?'<span class="eng-badge" style="background:rgba(244,114,182,0.15);color:'+engColor+'">'+engLabel+'</span>':'')+'</div><div class="ht-text">'+escapeHtml((t.text||'').substring(0,140))+(t.text&&t.text.length>140?'...':'')+'</div><div class="ht-stats"><span>&#9825; '+(t.likes||0)+'</span><span>&#8635; '+(t.retweets||0)+'</span><span>&#128172; '+(t.replies||0)+'</span></div></div>';
+  }
+  document.getElementById('htBody').innerHTML=htH||'<div style="color:#555;padding:8px 0;font-size:12px">データなし</div>';
+
+  var comps=R.account_activity||[];
+  document.getElementById('compCount').textContent=comps.length+'件';
+  var compColors=['#a78bfa','#60a5fa','#f472b6','#34d399','#fbbf24','#fb923c','#8b5cf6','#e94560'];
+  var compH='';
+  for(var i=0;i<comps.length;i++){
+    var a=comps[i];var ci=(a.account||'@')[1]||'?';
+    compH+='<div class="comp-card"><div class="comp-head"><div class="comp-icon" style="background:'+compColors[i%compColors.length]+'">'+ci.toUpperCase()+'</div><span class="comp-name">'+escapeHtml(a.account||'')+'</span><span class="comp-count">'+String(a.tweet_count||0)+'件取得</span></div><div class="comp-text">'+escapeHtml(a.latest_text||'投稿なし')+'</div></div>';
+  }
+  document.getElementById('compBody').innerHTML=compH||'<div style="color:#555;padding:8px 0;font-size:12px">データなし</div>';
+
+  var trs=R.trends||[];
+  document.getElementById('trCount').textContent=trs.length+'件';
+  var trH='<div class="trend-tags">';
+  for(var i=0;i<trs.length;i++){trH+='<span class="trend-tag">'+escapeHtml(trs[i])+'</span>';}
+  trH+='</div>';
+  document.getElementById('trBody').innerHTML=trs.length>0?trH:'<div style="color:#555;padding:8px 0;font-size:12px">データなし</div>';
+
+  document.getElementById('reportTime').textContent=R.timestamp?'最終リサーチ: '+R.timestamp:'リサーチ未実行';
+}
+
+function toggleReport(el){el.classList.toggle('open');el.nextElementSibling.classList.toggle('show')}
+
+function escapeHtml(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+function copyPost(idx,btn){
+  var d=DATA[currentAccount];if(!d)return;
+  var text=d.posts[String(activeP)][idx].text;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){showCopied(btn)});
+  }else{
+    var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;left:-9999px';
+    document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showCopied(btn);
+  }
+}
+
+function showCopied(btn){btn.textContent='\u2713';btn.classList.add('copied');setTimeout(function(){btn.textContent='コピー';btn.classList.remove('copied')},1500)}
+
+var d=new Date();var dn=['日','月','火','水','木','金','土'];
+document.getElementById('dateDisp').textContent=d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()+'（'+dn[d.getDay()]+'）更新';
+
+// Init: load duna data then render
+document.getElementById('postsArea').innerHTML='<div class="loading">データ読み込み中...</div>';
+switchAccount('duna');
+</script>
+
+</body>
+</html>
